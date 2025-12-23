@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💰 Controle Financeiro Familiar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        /* MENU MOBILE */
+        .mobile-menu-btn {
+            display: none;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        .filtros {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .resumo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            padding: 18px;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 13px;
+            margin-bottom: 10px;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        .card .valor {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .card .subinfo {
+            font-size: 11px;
+            margin-top: 8px;
+            opacity: 0.85;
+        }
+
+        .card-saldo-acumulado-anterior { 
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); 
+            border: 3px solid #2c3e50;
+        }
+        .card-saldo-acumulado-dia5 { 
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%); 
+            border: 3px solid #117a65;
+        }
+        .card-saldo-acumulado-dia20 { 
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); 
+            border: 3px solid #6c3483;
+        }
+        .card-saldo-final-acumulado { 
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); 
+            border: 3px solid #1e8449;
+        }
+        .card-receita-confirmada { background: linear-gradient(135deg, #28a745 0%, #218838 100%); }
+        .card-despesa-confirmada { background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); }
+        .card-receita-pendente { background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%); color: #333; }
+        .card-despesa-pendente { background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); }
+
+        .divisao-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pessoa-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pessoa-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pessoa-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .avatar-luiz {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .avatar-paula {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+        }
+
+        .pessoa-info h2 {
+            margin: 0;
+            color: #333;
+            font-size: 20px;
+        }
+
+        .pessoa-info .total-pago {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .despesa-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .despesa-item.dia5 {
+            border-left-color: #1abc9c;
+        }
+
+        .despesa-item.dia20 {
+            border-left-color: #9b59b6;
+        }
+
+        .despesa-nome {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .despesa-valor {
+            font-weight: bold;
+            color: #dc3545;
+            font-size: 14px;
+        }
+
+        .chart-container {
+            max-width: 400px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        .chart {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+
+        .alerta {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .alerta-ok {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .alerta-atencao {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .alerta-critico {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .alerta-icon {
+            font-size: 32px;
+        }
+
+        .balanco-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .balanco-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .balanco-valor {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .balanco-positivo {
+            color: #28a745;
+        }
+
+        .balanco-negativo {
+            color: #dc3545;
+        }
+
+        .balanco-detalhes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .balanco-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .balanco-item-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .balanco-item-valor {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .saldo-negativo {
+            color: #ff6b6b !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        thead, tbody {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .receita {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .despesa {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .pago-sim {
+            color: #28a745;
+        }
+        .pago-nao {
+            color: #dc3545;
+        }
+
+        .btn-acao {
+            background: #007bff;
+            padding: 6px 10px;
+            font-size: 11px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .btn-acao:hover {
+            background: #0056b3;
+        }
+        
+        .btn-editar {
+            background: #28a745;
+            padding: 6px 10px;
+            font-size: 11px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .btn-editar:hover {
+            background: #218838;
+        }
+        
+        .btn-remover {
+            background: #dc3545;
+            padding: 6px 10px;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+        .btn-remover:hover {
+            background: #c82333;
+        }
+
+        .dia-header {
+            background: #e9ecef;
+            font-weight: bold;
+            padding: 15px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            color: #333;
+        }
+
+        .mensagem {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .section-title {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 22px;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        /* RESPONSIVO MOBILE */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .container {
+                padding: 15px;
+                border-radius: 5px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 11px;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .tabs {
+                display: none;
+                flex-direction: column;
+                gap: 5px;
+                border-bottom: none;
+            }
+
+            .tabs.show {
+                display: flex;
+            }
+
+            .tab {
+                width: 100%;
+                border-radius: 5px;
+                text-align: center;
+                padding: 15px;
+                font-size: 15px;
+            }
+
+            .divisao-container {
+                grid-template-columns: 1fr;
+            }
+
+            .balanco-detalhes {
+                grid-template-columns: 1fr;
+            }
+
+            .resumo {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+
+            .card .valor {
+                font-size: 18px;
+            }
+
+            .card h3 {
+                font-size: 11px;
+            }
+
+            .pessoa-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .pessoa-info h2 {
+                font-size: 18px;
+            }
+
+            .pessoa-info .total-pago {
+                font-size: 20px;
+            }
+
+            .chart {
+                max-width: 250px;
+                height: 250px;
+            }
+
+            .alerta {
+                padding: 15px;
+                font-size: 13px;
+            }
+
+            .alerta-icon {
+                font-size: 24px;
+            }
+
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            th, td {
+                padding: 8px 4px;
+            }
+
+            .btn-acao, .btn-editar, .btn-remover {
+                padding: 5px 8px;
+                font-size: 10px;
+                display: block;
+                width: 100%;
+                margin-bottom: 3px;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 18px;
+            }
+
+            .balanco-valor {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Controle Financeiro Familiar</h1>
+        <p class="subtitle">🔄 Com Dashboard, Balanço, Gráficos e EDIÇÃO de Transações!</p>
+
+        <!-- BOTÃO MENU MOBILE -->
+        <button class="mobile-menu-btn" onclick="toggleMenu()">☰ Menu</button>
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <div class="tabs" id="mainTabs">
+            <button class="tab active" onclick="trocarAba('visao-geral')">📊 Visão Geral</button>
+            <button class="tab" onclick="trocarAba('quem-paga')">👥 Quem Paga</button>
+            <button class="tab" onclick="trocarAba('balanco')">⚖️ Balanço</button>
+            <button class="tab" onclick="trocarAba('transacoes')">📋 Transações</button>
+            <button class="tab" onclick="trocarAba('adicionar')">➕ Adicionar</button>
+        </div>
+
+        <div id="mensagem"></div>
+
+        <!-- ABA 1: VISÃO GERAL -->
+        <div id="aba-visao-geral" class="tab-content active">
+            <div class="filtros">
+                <label for="mesSelect">Mês:</label>
+                <select id="mesSelect" onchange="carregarDados()">
+                    <option value="1">Janeiro</option>
+                    <option value="2">Fevereiro</option>
+                    <option value="3">Março</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Maio</option>
+                    <option value="6">Junho</option>
+                    <option value="7">Julho</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+                <label for="anoSelect">Ano:</label>
+                <select id="anoSelect" onchange="carregarDados()">
+                    <option value="2023">2023</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                </select>
+            </div>
+
+            <div class="section-title">🏦 SALDOS ACUMULADOS</div>
+            <div id="resumoAcumulado" class="resumo"></div>
+
+            <div class="section-title">📊 RESUMO DO MÊS</div>
+            <div id="resumoMesAtual" class="resumo"></div>
+        </div>
+
+        <!-- ABA 2: QUEM PAGA O QUÊ -->
+        <div id="aba-quem-paga" class="tab-content">
+            <div class="section-title">👥 QUEM PAGA O QUÊ</div>
+            <div id="alertaEquilibrio"></div>
+            <div class="chart-container">
+                <h3>Distribuição de Despesas</h3>
+                <canvas id="graficoDistribuicao" class="chart"></canvas>
+            </div>
+            <div class="divisao-container" id="divisaoContainer"></div>
+            <div class="section-title">🤝 DESPESAS COMPARTILHADAS</div>
+            <div id="despesasAmbos"></div>
+        </div>
+
+        <!-- ABA 3: BALANÇO DO CASAL -->
+        <div id="aba-balanco" class="tab-content">
+            <div class="section-title">⚖️ BALANÇO DO CASAL</div>
+            <div id="balancoContainer"></div>
+        </div>
+
+        <!-- ABA 4: TRANSAÇÕES -->
+        <div id="aba-transacoes" class="tab-content">
+            <div class="section-title">📋 TRANSAÇÕES DO MÊS</div>
+            <div id="tabelaContainer"></div>
+        </div>
+
+        <!-- ABA 5: ADICIONAR -->
+        <div id="aba-adicionar" class="tab-content">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #333;">➕ Adicionar Transação</h2>
+                <div class="form-group">
+                    <input type="text" id="descricao" placeholder="Descrição">
+                    <input type="number" id="valor" placeholder="Valor" step="0.01">
+                    <select id="tipo">
+                        <option value="">Tipo</option>
+                        <option value="receita">Receita</option>
+                        <option value="despesa">Despesa</option>
+                    </select>
+                    <select id="dia">
+                        <option value="">Dia</option>
+                        <option value="05">Dia 5</option>
+                        <option value="20">Dia 20</option>
+                    </select>
+                    <select id="responsavel">
+                        <option value="">Responsável</option>
+                        <option value="luiz">👨 Luiz</option>
+                        <option value="paula">👩 Paula</option>
+                        <option value="ambos">👫 Ambos (50/50)</option>
+                    </select>
+                    <input type="number" id="meses" placeholder="Meses" value="1" min="1">
+                    <input type="date" id="dataInicio">
+                </div>
+                <button onclick="adicionarTransacao()" style="width: 100%; margin-top: 10px;">➕ Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div id="modalEditar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Transação</h2>
+                <span class="close" onclick="fecharModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <input type="hidden" id="editId">
+                <input type="text" id="editDescricao" placeholder="Descrição">
+                <input type="number" id="editValor" placeholder="Valor" step="0.01">
+                <select id="editTipo">
+                    <option value="receita">Receita</option>
+                    <option value="despesa">Despesa</option>
+                </select>
+                <select id="editDia">
+                    <option value="05">Dia 5</option>
+                    <option value="20">Dia 20</option>
+                </select>
+                <select id="editResponsavel">
+                    <option value="luiz">👨 Luiz</option>
+                    <option value="paula">👩 Paula</option>
+                    <option value="ambos">👫 Ambos (50/50)</option>
+                </select>
+                <input type="number" id="editMeses" placeholder="Meses" min="1">
+                <input type="date" id="editDataInicio">
+            </div>
+            <button onclick="salvarEdicao()" style="width: 100%; margin-top: 15px;">💾 Salvar Alterações</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let transacoesGlobais = [];
+        let resumoGlobal = {};
+        let graficoAtual = null;
+
+        function toggleMenu() {
+            document.getElementById('mainTabs').classList.toggle('show');
+        }
+
+        function mostrarMensagem(texto, tipo) {
+            const container = document.getElementById('mensagem');
+            container.innerHTML = `<div class="mensagem ${tipo}">${texto}</div>`;
+            setTimeout(() => container.innerHTML = '', 3000);
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function trocarAba(nomeAba) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`aba-${nomeAba}`).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Fechar menu mobile
+            document.getElementById('mainTabs').classList.remove('show');
+
+            if (nomeAba === 'quem-paga' || nomeAba === 'balanco') {
+                renderizarDashboardQuemPaga();
+                renderizarBalancoCasal();
+            }
+        }
+
+        // FUNÇÕES DE EDIÇÃO
+        function abrirModalEditar(transacao) {
+            document.getElementById('editId').value = transacao.id;
+            document.getElementById('editDescricao').value = transacao.descricao;
+            document.getElementById('editValor').value = transacao.valor;
+            document.getElementById('editTipo').value = transacao.tipo;
+            document.getElementById('editDia').value = transacao.dia_pagamento;
+            document.getElementById('editResponsavel').value = transacao.responsavel;
+            document.getElementById('editMeses').value = transacao.recorrencia_meses;
+            document.getElementById('editDataInicio').value = transacao.data_inicio;
+            document.getElementById('modalEditar').style.display = 'block';
+        }
+
+        function fecharModal() {
+            document.getElementById('modalEditar').style.display = 'none';
+        }
+
+        async function salvarEdicao() {
+            const id = document.getElementById('editId').value;
+            const descricao = document.getElementById('editDescricao').value;
+            const valor = parseFloat(document.getElementById('editValor').value);
+            const tipo = document.getElementById('editTipo').value;
+            const dia = document.getElementById('editDia').value;
+            const responsavel = document.getElementById('editResponsavel').value;
+            const meses = parseInt(document.getElementById('editMeses').value);
+            const dataInicio = document.getElementById('editDataInicio').value;
+
+            if (!descricao || !valor || !tipo || !dia || !responsavel || !dataInicio || meses < 1) {
+                mostrarMensagem('Preencha todos os campos!', 'erro');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/transacoes/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo, descricao, valor, dia_pagamento: dia,
+                        responsavel, recorrencia_meses: meses,
+                        data_inicio: dataInicio
+                    })
+                });
+
+                if (response.ok) {
+                    mostrarMensagem('✅ Transação atualizada!', 'sucesso');
+                    fecharModal();
+                    carregarDados();
+                } else {
+                    const errorData = await response.json();
+                    mostrarMensagem(`❌ Erro: ${errorData.erro}`, 'erro');
+                }
+            } catch (error) {
+                mostrarMensagem(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        async function adicionarTransacao() {
+            const descricao = document.getElementById('descricao').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+            const tipo = document.getElementById('tipo').value;
+            const dia = document.getElementById('dia').value;
+            const responsavel = document.getElementById('responsavel').value;
+            const meses = parseInt(document.getElementById('meses').value);
+            const dataInicio = document.getElementById('dataInicio').value;
+
+            if (!descricao || !valor || !tipo || !dia || !responsavel || !dataInicio || meses < 1) {
+                mostrarMensagem('Preencha todos os campos!', 'erro');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/transacoes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo, descricao, valor, dia_pagamento: dia,
+                        responsavel, recorrencia_meses: meses,
+                        data_inicio: dataInicio
+                    })
+                });
+
+                if (response.ok) {
+                    mostrarMensagem('✅ Adicionada com sucesso!', 'sucesso');
+                    document.getElementById('descricao').value = '';
+                    document.getElementById('valor').value = '';
+                    document.getElementById('tipo').value = '';
+                    document.getElementById('dia').value = '';
+                    document.getElementById('responsavel').value = '';
+                    document.getElementById('meses').value = '1';
+                    document.getElementById('dataInicio').valueAsDate = new Date();
+                    carregarDados();
+                } else {
+                    const errorData = await response.json();
+                    mostrarMensagem(`❌ Erro: ${errorData.erro}`, 'erro');
+                }
+            } catch (error) {
+                mostrarMensagem(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        async function removerTransacao(id) {
+            if (confirm('Remover esta transação?')) {
+                try {
+                    const response = await fetch(`/api/transacoes/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        mostrarMensagem('✅ Removida!', 'sucesso');
+                        carregarDados();
+                    } else {
+                        const errorData = await response.json();
+                        mostrarMensagem(`❌ Erro: ${errorData.erro}`, 'erro');
+                    }
+                } catch (error) {
+                    mostrarMensagem(`❌ Erro: ${error.message}`, 'erro');
+                }
+            }
+        }
+
+        async function marcarComoPago(id, dataOcorrencia, statusAtual) {
+            const novoStatus = statusAtual === 'NAO' ? 'SIM' : 'NAO';
+            try {
+                const response = await fetch('/api/pagamentos', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        transacao_id: id,
+                        data_ocorrencia: dataOcorrencia,
+                        status: novoStatus
+                    })
+                });
+                if (response.ok) {
+                    mostrarMensagem(`✅ ${novoStatus === 'SIM' ? 'PAGO' : 'NÃO PAGO'}!`, 'sucesso');
+                    carregarDados();
+                } else {
+                    const errorData = await response.json();
+                    mostrarMensagem(`❌ Erro: ${errorData.erro}`, 'erro');
+                }
+            } catch (error) {
+                mostrarMensagem(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        async function carregarDados() {
+            const mes = document.getElementById('mesSelect').value;
+            const ano = document.getElementById('anoSelect').value;
+
+            try {
+                const resTransacoes = await fetch(`/api/transacoes?mes=${mes}&ano=${ano}`);
+                transacoesGlobais = await resTransacoes.json();
+
+                const resResumo = await fetch(`/api/resumo?mes=${mes}&ano=${ano}`);
+                resumoGlobal = await resResumo.json();
+
+                renderizarResumo(resumoGlobal);
+                renderizarTabela(transacoesGlobais);
+                renderizarDashboardQuemPaga();
+                renderizarBalancoCasal();
+            } catch (error) {
+                mostrarMensagem(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        function renderizarResumo(resumo) {
+            const containerAcumulado = document.getElementById('resumoAcumulado');
+            const saldoFinalClass = resumo.saldoFinalMes < 0 ? 'saldo-negativo' : '';
+            
+            containerAcumulado.innerHTML = `
+                <div class="card card-saldo-acumulado-anterior">
+                    <h3>💼 Saldo Anterior</h3>
+                    <div class="valor ${resumo.saldoAnterior < 0 ? 'saldo-negativo' : ''}">${formatarMoeda(resumo.saldoAnterior)}</div>
+                    <div class="subinfo">Acumulado anterior</div>
+                </div>
+                <div class="card card-saldo-acumulado-dia5">
+                    <h3>📅 Após Dia 5</h3>
+                    <div class="valor ${resumo.saldoAcumuladoAposDia5 < 0 ? 'saldo-negativo' : ''}">${formatarMoeda(resumo.saldoAcumuladoAposDia5)}</div>
+                    <div class="subinfo">Anterior + Dia 5</div>
+                </div>
+                <div class="card card-saldo-acumulado-dia20">
+                    <h3>📅 Após Dia 20</h3>
+                    <div class="valor ${resumo.saldoAcumuladoAposDia20 < 0 ? 'saldo-negativo' : ''}">${formatarMoeda(resumo.saldoAcumuladoAposDia20)}</div>
+                    <div class="subinfo">Dia 5 + Dia 20</div>
+                </div>
+                <div class="card card-saldo-final-acumulado">
+                    <h3>🎯 SALDO FINAL</h3>
+                    <div class="valor ${saldoFinalClass}">${formatarMoeda(resumo.saldoFinalMes)}</div>
+                    <div class="subinfo">Próximo mês!</div>
+                </div>
+            `;
+
+            const containerMesAtual = document.getElementById('resumoMesAtual');
+            containerMesAtual.innerHTML = `
+                <div class="card card-receita-confirmada">
+                    <h3>Receita Confirmada</h3>
+                    <div class="valor">${formatarMoeda(resumo.dia5.receitaConfirmada + resumo.dia20.receitaConfirmada)}</div>
+                </div>
+                <div class="card card-despesa-confirmada">
+                    <h3>Despesa Confirmada</h3>
+                    <div class="valor">${formatarMoeda(resumo.dia5.despesaConfirmada + resumo.dia20.despesaConfirmada)}</div>
+                </div>
+                <div class="card card-receita-pendente">
+                    <h3>Receita Pendente</h3>
+                    <div class="valor">${formatarMoeda(resumo.dia5.receitaPendente + resumo.dia20.receitaPendente)}</div>
+                </div>
+                <div class="card card-despesa-pendente">
+                    <h3>Despesa Pendente</h3>
+                    <div class="valor">${formatarMoeda(resumo.dia5.despesaPendente + resumo.dia20.despesaPendente)}</div>
+                </div>
+            `;
+        }
+
+        function renderizarDashboardQuemPaga() {
+            const despesasPagas = transacoesGlobais.filter(t => t.tipo === 'despesa' && t.pago === 'SIM');
+            
+            let totalLuiz = 0;
+            let totalPaula = 0;
+            let totalAmbos = 0;
+            
+            const despesasLuiz = [];
+            const despesasPaula = [];
+            const despesasAmbos = [];
+
+            despesasPagas.forEach(d => {
+                if (d.responsavel === 'luiz') {
+                    totalLuiz += d.valor;
+                    despesasLuiz.push(d);
+                } else if (d.responsavel === 'paula') {
+                    totalPaula += d.valor;
+                    despesasPaula.push(d);
+                } else if (d.responsavel === 'ambos') {
+                    totalAmbos += d.valor;
+                    despesasAmbos.push(d);
+                }
+            });
+
+            const totalGeral = totalLuiz + totalPaula + totalAmbos;
+            const percLuiz = totalGeral > 0 ? ((totalLuiz + totalAmbos/2) / totalGeral * 100).toFixed(1) : 0;
+            const percPaula = totalGeral > 0 ? ((totalPaula + totalAmbos/2) / totalGeral * 100).toFixed(1) : 0;
+
+            const diferenca = Math.abs(parseFloat(percLuiz) - parseFloat(percPaula));
+            let alertaHTML = '';
+            
+            if (diferenca < 10) {
+                alertaHTML = `
+                    <div class="alerta alerta-ok">
+                        <div class="alerta-icon">✅</div>
+                        <div><strong>Equilibrado!</strong><br>Diferença de ${diferenca.toFixed(1)}%</div>
+                    </div>
+                `;
+            } else if (diferenca < 20) {
+                alertaHTML = `
+                    <div class="alerta alerta-atencao">
+                        <div class="alerta-icon">⚠️</div>
+                        <div><strong>Pequeno Desequilíbrio</strong><br>Diferença de ${diferenca.toFixed(1)}%</div>
+                    </div>
+                `;
+            } else {
+                const quemPagaMais = percLuiz > percPaula ? 'Luiz' : 'Paula';
+                alertaHTML = `
+                    <div class="alerta alerta-critico">
+                        <div class="alerta-icon">🚨</div>
+                        <div><strong>Desequilíbrio!</strong><br>${quemPagaMais} paga ${diferenca.toFixed(1)}% a mais</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('alertaEquilibrio').innerHTML = alertaHTML;
+            renderizarGraficoPizza(totalLuiz + totalAmbos/2, totalPaula + totalAmbos/2);
+
+            const container = document.getElementById('divisaoContainer');
+            container.innerHTML = `
+                <div class="pessoa-card">
+                    <div class="pessoa-header">
+                        <div class="pessoa-avatar avatar-luiz">👨</div>
+                        <div class="pessoa-info">
+                            <h2>Luiz</h2>
+                            <div class="total-pago">${formatarMoeda(totalLuiz + totalAmbos/2)}</div>
+                            <small>${percLuiz}%</small>
+                        </div>
+                    </div>
+                    ${despesasLuiz.map(d => `
+                        <div class="despesa-item ${d.dia_pagamento === '05' ? 'dia5' : 'dia20'}">
+                            <span class="despesa-nome">${d.descricao}</span>
+                            <span class="despesa-valor">${formatarMoeda(d.valor)}</span>
+                        </div>
+                    `).join('')}
+                    ${totalAmbos > 0 ? `
+                        <div class="despesa-item" style="border-left-color: #9c27b0;">
+                            <span class="despesa-nome">+ Compartilhadas</span>
+                            <span class="despesa-valor">${formatarMoeda(totalAmbos/2)}</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="pessoa-card">
+                    <div class="pessoa-header">
+                        <div class="pessoa-avatar avatar-paula">👩</div>
+                        <div class="pessoa-info">
+                            <h2>Paula</h2>
+                            <div class="total-pago">${formatarMoeda(totalPaula + totalAmbos/2)}</div>
+                            <small>${percPaula}%</small>
+                        </div>
+                    </div>
+                    ${despesasPaula.map(d => `
+                        <div class="despesa-item ${d.dia_pagamento === '05' ? 'dia5' : 'dia20'}">
+                            <span class="despesa-nome">${d.descricao}</span>
+                            <span class="despesa-valor">${formatarMoeda(d.valor)}</span>
+                        </div>
+                    `).join('')}
+                    ${totalAmbos > 0 ? `
+                        <div class="despesa-item" style="border-left-color: #9c27b0;">
+                            <span class="despesa-nome">+ Compartilhadas</span>
+                            <span class="despesa-valor">${formatarMoeda(totalAmbos/2)}</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            const containerAmbos = document.getElementById('despesasAmbos');
+            if (despesasAmbos.length > 0) {
+                containerAmbos.innerHTML = `
+                    <div class="balanco-card">
+                        <h3>Total: ${formatarMoeda(totalAmbos)}</h3>
+                        <p style="color: #666; margin-bottom: 15px;">Cada: ${formatarMoeda(totalAmbos/2)}</p>
+                        ${despesasAmbos.map(d => `
+                            <div class="despesa-item ${d.dia_pagamento === '05' ? 'dia5' : 'dia20'}">
+                                <span class="despesa-nome">${d.descricao}</span>
+                                <span class="despesa-valor">${formatarMoeda(d.valor)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                containerAmbos.innerHTML = '<p style="text-align: center; color: #999;">Nenhuma despesa compartilhada</p>';
+            }
+        }
+
+        function renderizarGraficoPizza(valorLuiz, valorPaula) {
+            const ctx = document.getElementById('graficoDistribuicao').getContext('2d');
+            
+            if (graficoAtual) {
+                graficoAtual.destroy();
+            }
+
+            graficoAtual = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Luiz', 'Paula'],
+                    datasets: [{
+                        data: [valorLuiz, valorPaula],
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(233, 30, 99, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(233, 30, 99, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${formatarMoeda(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderizarBalancoCasal() {
+            const despesasPagas = transacoesGlobais.filter(t => t.tipo === 'despesa' && t.pago === 'SIM');
+            const receitasPagas = transacoesGlobais.filter(t => t.tipo === 'receita' && t.pago === 'SIM');
+            
+            let receitaLuiz = 0;
+            let receitaPaula = 0;
+            
+            receitasPagas.forEach(r => {
+                if (r.responsavel === 'luiz') receitaLuiz += r.valor;
+                else if (r.responsavel === 'paula') receitaPaula += r.valor;
+                else if (r.responsavel === 'ambos') {
+                    receitaLuiz += r.valor / 2;
+                    receitaPaula += r.valor / 2;
+                }
+            });
+
+            let despesaLuiz = 0;
+            let despesaPaula = 0;
+            
+            despesasPagas.forEach(d => {
+                if (d.responsavel === 'luiz') despesaLuiz += d.valor;
+                else if (d.responsavel === 'paula') despesaPaula += d.valor;
+                else if (d.responsavel === 'ambos') {
+                    despesaLuiz += d.valor / 2;
+                    despesaPaula += d.valor / 2;
+                }
+            });
+
+            const saldoLuiz = receitaLuiz - despesaLuiz;
+            const saldoPaula = receitaPaula - despesaPaula;
+            const diferencaBalanco = saldoLuiz - saldoPaula;
+
+            let mensagemBalanco = '';
+            if (Math.abs(diferencaBalanco) < 100) {
+                mensagemBalanco = '✅ Saldos praticamente iguais!';
+            } else if (diferencaBalanco > 0) {
+                mensagemBalanco = `💰 Luiz economizou ${formatarMoeda(Math.abs(diferencaBalanco))} a mais`;
+            } else {
+                mensagemBalanco = `💰 Paula economizou ${formatarMoeda(Math.abs(diferencaBalanco))} a mais`;
+            }
+
+            const container = document.getElementById('balancoContainer');
+            container.innerHTML = `
+                <div class="balanco-card">
+                    <div class="balanco-header">
+                        <h2>💑 Balanço do Casal</h2>
+                        <p style="color: #666; margin-top: 10px;">${mensagemBalanco}</p>
+                    </div>
+
+                    <div class="balanco-detalhes">
+                        <div class="balanco-item" style="background: linear-gradient(135deg, #e3f2fd, #bbdefb);">
+                            <div class="balanco-item-label">👨 LUIZ</div>
+                            <div class="balanco-item-valor ${saldoLuiz < 0 ? 'balanco-negativo' : 'balanco-positivo'}">
+                                ${formatarMoeda(saldoLuiz)}
+                            </div>
+                            <small style="color: #666;">
+                                Receita: ${formatarMoeda(receitaLuiz)}<br>
+                                Despesa: ${formatarMoeda(despesaLuiz)}
+                            </small>
+                        </div>
+
+                        <div class="balanco-item" style="background: linear-gradient(135deg, #fce4ec, #f8bbd0);">
+                            <div class="balanco-item-label">👩 PAULA</div>
+                            <div class="balanco-item-valor ${saldoPaula < 0 ? 'balanco-negativo' : 'balanco-positivo'}">
+                                ${formatarMoeda(saldoPaula)}
+                            </div>
+                            <small style="color: #666;">
+                                Receita: ${formatarMoeda(receitaPaula)}<br>
+                                Despesa: ${formatarMoeda(despesaPaula)}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px; text-align: center; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                        <h3 style="color: #333; margin-bottom: 10px;">💰 Saldo Combinado</h3>
+                        <div class="balanco-valor ${(saldoLuiz + saldoPaula) < 0 ? 'balanco-negativo' : 'balanco-positivo'}">
+                            ${formatarMoeda(saldoLuiz + saldoPaula)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderizarTabela(transacoes) {
+            const container = document.getElementById('tabelaContainer');
+
+            if (transacoes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Nenhuma transação</p>';
+                return;
+            }
+
+            const dia5 = transacoes.filter(t => t.dia_pagamento === '05').sort((a, b) => new Date(a.data_ocorrencia) - new Date(b.data_ocorrencia));
+            const dia20 = transacoes.filter(t => t.dia_pagamento === '20').sort((a, b) => new Date(a.data_ocorrencia) - new Date(b.data_ocorrencia));
+
+            let html = '';
+
+            if (dia5.length > 0) {
+                html += '<div class="dia-header">📅 DIA 5</div>';
+                html += renderizarLinhasTabela(dia5);
+            }
+
+            if (dia20.length > 0) {
+                html += '<div class="dia-header">📅 DIA 20</div>';
+                html += renderizarLinhasTabela(dia20);
+            }
+
+            container.innerHTML = `<table><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Tipo</th><th>Resp.</th><th>Status</th><th>Ações</th></tr></thead><tbody>${html}</tbody></table>`;
+        }
+
+        function renderizarLinhasTabela(transacoes) {
+            return transacoes.map(t => {
+                let iconResponsavel = '';
+                if (t.responsavel === 'luiz') iconResponsavel = '👨';
+                else if (t.responsavel === 'paula') iconResponsavel = '👩';
+                else iconResponsavel = '👫';
+
+                return `
+                    <tr>
+                        <td>${new Date(t.data_ocorrencia).toLocaleDateString('pt-BR')}</td>
+                        <td>${t.descricao}</td>
+                        <td class="${t.tipo}">${formatarMoeda(t.valor)}</td>
+                        <td>${t.tipo === 'receita' ? '📈' : '📉'}</td>
+                        <td>${iconResponsavel}</td>
+                        <td class="${t.pago === 'SIM' ? 'pago-sim' : 'pago-nao'}">${t.pago === 'SIM' ? '✅' : '❌'}</td>
+                        <td>
+                            <button class="btn-acao" onclick="marcarComoPago(${t.id}, '${t.data_ocorrencia}', '${t.pago}')">${t.pago === 'NAO' ? 'Pagar' : 'Despagar'}</button>
+                            <button class="btn-editar" onclick='abrirModalEditar(${JSON.stringify(t)})'>Editar</button>
+                            <button class="btn-remover" onclick="removerTransacao(${t.id})">Remover</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalEditar');
+            if (event.target == modal) {
+                fecharModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('dataInicio').valueAsDate = new Date();
+
+            const hoje = new Date();
+            document.getElementById('mesSelect').value = hoje.getMonth() + 1;
+            document.getElementById('anoSelect').value = hoje.getFullYear();
+
+            carregarDados();
+        });
+    </script>
+</body>
+</html>
